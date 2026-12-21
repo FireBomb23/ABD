@@ -4,19 +4,18 @@ Pacote SQL consolidado, idempotente e validado em PostgreSQL 18 para o sistema L
 
 ## Estrutura dos ficheiros
 
-| Ordem | Ficheiro | Conteúdo |
+| Ordem | Ficheiros | Conteúdo |
 |---|---|---|
-| 1 | `01_tabelas.sql` | 17 tabelas base, `grupos_dentes.id_trabalho` e 14 índices |
-| 2 | `02_funcoes_procedimentos.sql` | Funções (`fn_*`) e procedimentos (`sp_*`) PL/pgSQL |
-| 3 | `03_triggers.sql` | 4 triggers (idade, auditoria, validação de datas, proteção de eliminação) |
-| 4 | `04_vistas.sql` | 6 vistas (`vw_*`) |
-| 5 | `05_insercoes.sql` | Dados iniciais idempotentes (tipos, cores, materiais, 32 dentes FDI) |
-| 6 | `06_tabelas_django_auth.sql` | `perfil_utilizador`, `notas_trabalho`, `notificacoes` e colunas extra (`auth_user`) |
-| 7 | `07_tabelas_portal.sql` | Tabelas auxiliares do portal Web e Mobile (`solicitacoes_trabalho`, `mensagens_portal`, OMD, contactos, newsletter, recuperação) |
-| — | `00_executar_base_psql.sql` | Meta-script `psql` para instalar os ficheiros `01` a `05` |
-| — | `00_executar_completo_psql.sql` | Meta-script `psql` para instalar os ficheiros `01` a `07` |
-| — | `setup_db.py` | CLI Python (`psycopg`) para criar BD, aplicar SQLs e correr testes |
-| — | `tests/test_database.sql` | Suite de testes `T1`–`T14` dentro de `BEGIN ... ROLLBACK` |
+| 1 | `01a`..`01f_tabelas_*.sql` | 17 tabelas base, `grupos_dentes.id_trabalho` e 14 índices |
+| 2 | `02a`..`02d_funcoes_*.sql` | Funções (`fn_*`) e procedimentos (`sp_*`) PL/pgSQL |
+| 3 | `03a`..`03d_trg_*.sql` | 4 triggers (idade, validação de datas, auditoria, proteção de eliminação) |
+| 4 | `04a`..`04d_vw_*.sql` | 6 vistas (`vw_*`) |
+| 5 | `05a`..`05d_insercoes_*.sql` | Dados iniciais idempotentes (tipos, materiais, cores, 32 dentes FDI) |
+| 6 | `06a`..`06c_portal_auth_*.sql` | `perfil_utilizador`, `notas_trabalho`, `notificacoes`, `solicitacoes_trabalho`, `mensagens_portal`, OMD, contactos, newsletter, recuperação (`auth_user`) |
+| — | `00_executar_base_psql.sql` | Meta-script `psql` para instalar `01a` a `05d` |
+| — | `00_executar_completo_psql.sql` | Meta-script `psql` para instalar `01a` a `06c` |
+| — | `setup_db.py` | CLI Python (`psycopg`) para criar BD, aplicar os 25 SQLs e correr testes |
+| — | `tests/test_database.sql` | Suite de testes `T1`–`T15` dentro de `BEGIN ... ROLLBACK` |
 
 ## Opção 1: Executar com Python (`setup_db.py`)
 
@@ -61,7 +60,7 @@ Abra e execute os ficheiros na ordem exata de `01_tabelas.sql` até `05_insercoe
    ```powershell
    python manage.py migrate
    ```
-3. Reexecute o `setup_db.py` para aplicar `06_tabelas_django_auth.sql` e validar tudo (`T1`–`T14`):
+3. Reexecute o `setup_db.py` para aplicar `06_tabelas_django_auth.sql` e validar tudo (`T1`–`T15`):
    ```powershell
    python database/setup_db.py --host localhost --port 5432 --user postgres --password SUA_PASSWORD --db labcd --verify
    ```
