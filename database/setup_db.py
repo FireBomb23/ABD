@@ -14,15 +14,33 @@ from psycopg import sql
 
 BASE_DIR = Path(__file__).resolve().parent
 BASE_SCRIPTS = (
-    "01_tabelas.sql",
-    "02_funcoes_procedimentos.sql",
-    "03_triggers.sql",
-    "04_vistas.sql",
-    "05_insercoes.sql",
+    "01a_tabelas_clinicas_pacientes_medicos.sql",
+    "01b_tabelas_catalogos_dentes.sql",
+    "01c_tabelas_encomendas_trabalhos.sql",
+    "01d_tabelas_grupos_dentes.sql",
+    "01e_tabelas_materiais_media.sql",
+    "01f_tabelas_auditoria.sql",
+    "02a_funcoes_pacientes_dentes.sql",
+    "02b_funcoes_encomendas.sql",
+    "02c_funcoes_producao.sql",
+    "02d_funcoes_etapas_cancelamento.sql",
+    "03a_trg_paciente_idade.sql",
+    "03b_trg_encomenda_datas.sql",
+    "03c_trg_encomenda_historico.sql",
+    "03d_trg_encomenda_no_delete.sql",
+    "04a_vw_producao_clinica.sql",
+    "04b_vw_encomendas.sql",
+    "04c_vw_producao_materiais.sql",
+    "04d_vw_encomendas_atrasadas.sql",
+    "05a_insercoes_tipos_trabalho.sql",
+    "05b_insercoes_materiais.sql",
+    "05c_insercoes_cores.sql",
+    "05d_insercoes_dentes_fdi.sql",
 )
 DJANGO_AUTH_SCRIPTS = (
-    "06_tabelas_django_auth.sql",
-    "07_tabelas_portal.sql",
+    "06a_portal_auth_perfis_acesso.sql",
+    "06b_portal_auth_notas_notificacoes.sql",
+    "06c_portal_auth_solicitacoes_mensagens.sql",
 )
 TEST_SCRIPT = BASE_DIR / "tests" / "test_database.sql"
 
@@ -140,10 +158,11 @@ def execute_script_in_tx(conn: psycopg.Connection, script_path: Path) -> None:
     with conn.transaction():
         with conn.cursor() as cur:
             cur.execute(content)
-    print(f"[OK] Executado: {script_path.name}")
+    print(f"[OK] Executado: {script_path.relative_to(BASE_DIR)}")
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    """Define e interpreta os argumentos da linha de comandos."""
     parser = argparse.ArgumentParser(
         description="Aplica o esquema PostgreSQL do LabCD e executa verificação opcional."
     )
@@ -164,6 +183,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Ponto de entrada: lê configuração, aplica os scripts SQL e corre a verificação opcional."""
     args = parse_args(argv)
     env_vals = load_env_file(args.env_file) if args.env_file else {}
     db_url = env_vals.get("DATABASE_URL") or os.getenv("DATABASE_URL", "")
@@ -189,9 +209,11 @@ def main(argv: list[str] | None = None) -> int:
     with connect_pg(host, port, user, password, dbname, sslmode=sslmode) as conn:
         conn.add_notice_handler(lambda diag: print(f"[PG] {diag.message_primary}"))
 
+        # Aplica primeiro os scripts base (tabelas, funções, triggers, vistas e dados iniciais)
         for filename in BASE_SCRIPTS:
             execute_script_in_tx(conn, BASE_DIR / filename)
 
+        # Só aplica os scripts 06 e 07 se a tabela auth_user do Django já tiver sido criada
         with conn.cursor() as cur:
             cur.execute("SELECT to_regclass('public.auth_user');")
             has_auth_user = cur.fetchone()[0] is not None
