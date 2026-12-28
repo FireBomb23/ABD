@@ -29,3 +29,4 @@
 \ir 06a_portal_auth_perfis_acesso.sql
 \ir 06b_portal_auth_notas_notificacoes.sql
 \ir 06c_portal_auth_solicitacoes_mensagens.sql
+\ir 06d_requisitos_cliente_etapas_estados.sql

@@ -41,6 +41,7 @@ DJANGO_AUTH_SCRIPTS = (
     "06a_portal_auth_perfis_acesso.sql",
     "06b_portal_auth_notas_notificacoes.sql",
     "06c_portal_auth_solicitacoes_mensagens.sql",
+    "06d_requisitos_cliente_etapas_estados.sql",
 )
 TEST_SCRIPT = BASE_DIR / "tests" / "test_database.sql"
 
